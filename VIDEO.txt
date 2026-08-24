@@ -1,0 +1,4 @@
+Walkthrough video (unlisted): [ADD YOUR LOOM OR YOUTUBE URL HERE]
+Length: ~4 minutes
+Covers: main user flow, what works end to end, what was deprioritised and why,
+key implementation decisions, and how AI supported the work.

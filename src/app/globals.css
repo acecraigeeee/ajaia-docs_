@@ -1,0 +1,767 @@
+/* ============================================================================
+   Folio Docs — design system
+   Light and dark are both first-class. Every colour is a token; nothing is
+   hard-coded below the token block, so a theme swap is a one-file change.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --field: #f1f1ee;
+  --field-tint-a: rgba(91, 52, 214, 0.07);
+  --field-tint-b: rgba(214, 122, 52, 0.05);
+  --paper: #ffffff;
+  --paper-2: #fafaf8;
+  --paper-inset: rgba(20, 22, 26, 0.035);
+
+  /* ink */
+  --ink: #14161a;
+  --ink-soft: #565b64;
+  --ink-faint: #8b8f99;
+  --on-solid: #ffffff;
+
+  /* lines */
+  --rule: #dcdcd7;
+  --rule-soft: #ebebe6;
+
+  /* accents */
+  --signal: #5b34d6;
+  --signal-hover: #4b28ba;
+  --signal-soft: #efeaff;
+  --signal-ring: rgba(91, 52, 214, 0.28);
+  --danger: #b42318;
+  --danger-soft: #fdf3f2;
+  --positive: #2f7a4d;
+
+  /* solid button */
+  --solid: #191b20;
+  --solid-hover: #2c2f38;
+
+  /* elevation */
+  --lift-1: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --lift-2: 0 1px 2px rgba(20, 22, 26, 0.05), 0 4px 12px rgba(20, 22, 26, 0.05);
+  --lift-3: 0 1px 2px rgba(20, 22, 26, 0.05), 0 14px 34px rgba(20, 22, 26, 0.09);
+  --lift-4: 0 24px 70px rgba(20, 22, 26, 0.22), 0 2px 8px rgba(20, 22, 26, 0.1);
+
+  /* type */
+  --ui: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* geometry + motion */
+  --sheet-width: 46rem;
+  --shell-width: 64rem;
+  --topbar-h: 3.75rem;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --fast: 0.14s var(--ease);
+  --slow: 0.32s var(--ease);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --field: #0d0e11;
+    --field-tint-a: rgba(124, 92, 255, 0.14);
+    --field-tint-b: rgba(214, 122, 52, 0.07);
+    --paper: #16181d;
+    --paper-2: #1b1e24;
+    --paper-inset: rgba(255, 255, 255, 0.04);
+
+    --ink: #eceef2;
+    --ink-soft: #a4a9b4;
+    --ink-faint: #6f757f;
+    --on-solid: #14161a;
+
+    --rule: #2b2f38;
+    --rule-soft: #23262d;
+
+    --signal: #a48bff;
+    --signal-hover: #b9a6ff;
+    --signal-soft: rgba(124, 92, 255, 0.16);
+    --signal-ring: rgba(164, 139, 255, 0.4);
+    --danger: #ff8a7d;
+    --danger-soft: rgba(180, 35, 24, 0.14);
+    --positive: #6dd39a;
+
+    --solid: #eceef2;
+    --solid-hover: #ffffff;
+
+    --lift-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --lift-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.34);
+    --lift-3: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.45);
+    --lift-4: 0 30px 80px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-ligatures: common-ligatures;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--field);
+  /* Two very soft ambient washes so large empty areas are never flat. */
+  background-image:
+    radial-gradient(70rem 40rem at 12% -12%, var(--field-tint-a), transparent 62%),
+    radial-gradient(55rem 34rem at 100% 4%, var(--field-tint-b), transparent 60%);
+  background-attachment: fixed;
+}
+
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+
+::selection { background: var(--signal-soft); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Scrollbars, styled only where the browser lets us do it unobtrusively. */
+* { scrollbar-color: var(--rule) transparent; scrollbar-width: thin; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- shared primitives ---------- */
+
+.shell {
+  max-width: var(--shell-width);
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+
+.rise { animation: rise var(--slow) both; }
+
+.eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+.lede {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--lift-1);
+  transition: border-color var(--fast), background var(--fast), box-shadow var(--fast),
+    transform var(--fast), color var(--fast);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+  box-shadow: var(--lift-2);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) { transform: translateY(0); box-shadow: var(--lift-1); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+
+.btn-primary {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: transparent;
+}
+.btn-primary:hover:not(:disabled) { background: var(--solid-hover); border-color: transparent; }
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+}
+.btn-quiet:hover:not(:disabled) {
+  background: var(--paper-inset);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  transform: none;
+}
+
+.btn-danger { color: var(--danger); }
+.btn-danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+
+.btn-icon { padding: 0.45rem; width: 2.25rem; height: 2.25rem; }
+
+.field {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.7rem;
+  background: var(--paper);
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+.field::placeholder { color: var(--ink-faint); }
+.field:hover:not(:disabled) { border-color: var(--ink-faint); }
+.field:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-ring);
+}
+select.field {
+  appearance: none;
+  padding-right: 1.9rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%),
+    linear-gradient(135deg, var(--ink-faint) 50%, transparent 50%);
+  background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.75rem) 55%;
+  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.notice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--danger);
+  background: var(--danger-soft);
+  padding: 0.6rem 0.8rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+  animation: rise 0.2s var(--ease) both;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  background: var(--paper);
+  white-space: nowrap;
+}
+.badge-shared {
+  background: var(--signal-soft);
+  border-color: transparent;
+  color: var(--signal);
+}
+.count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  background: var(--paper-inset);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  margin-left: 0.5rem;
+  vertical-align: 0.15em;
+}
+
+/* Monogram used for people and documents alike. */
+.avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--signal-soft);
+  color: var(--signal);
+  text-transform: uppercase;
+}
+.avatar-sm { width: 1.75rem; height: 1.75rem; font-size: 0.625rem; }
+
+.doc-mark {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-soft);
+  color: var(--ink-faint);
+  transition: color var(--fast), border-color var(--fast), background var(--fast);
+}
+.doc-mark svg { width: 1.05rem; height: 1.05rem; }
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  /* Fixed height so the editor toolbar can stick flush beneath it. */
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--rule-soft);
+  background: color-mix(in srgb, var(--field) 78%, transparent);
+  backdrop-filter: saturate(150%) blur(12px);
+  -webkit-backdrop-filter: saturate(150%) blur(12px);
+}
+.topbar-inner {
+  max-width: var(--shell-width);
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 1rem;
+  text-decoration: none;
+  padding: 0.2rem 0.4rem;
+  margin-left: -0.4rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--fast);
+}
+.wordmark:hover { background: var(--paper-inset); }
+.wordmark span { color: var(--ink-faint); font-weight: 500; }
+.wordmark-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  box-shadow: var(--lift-1);
+}
+
+/* ---------- document list ---------- */
+
+.list-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 2.75rem 0 1rem;
+}
+.list-head + .list-head { margin-top: 3.25rem; }
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius);
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+  box-shadow: var(--lift-1);
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+/* A hairline of accent that slides in on hover — the only motion in the list. */
+.doc-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--signal);
+  transform: translateX(-3px);
+  transition: transform var(--fast);
+}
+.doc-row:hover {
+  border-color: var(--rule);
+  box-shadow: var(--lift-2);
+  transform: translateY(-1px);
+}
+.doc-row:hover::before { transform: none; }
+.doc-row:hover .doc-mark { color: var(--signal); border-color: var(--signal-soft); background: var(--signal-soft); }
+.doc-row:hover .row-cue { opacity: 1; transform: none; }
+
+.doc-title { display: block; font-weight: 600; letter-spacing: -0.015em; }
+.doc-meta {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  margin-top: 0.1rem;
+}
+.doc-meta svg { width: 0.9rem; height: 0.9rem; vertical-align: -0.15em; }
+/* Must be a block for `text-overflow` to take effect inside the flex row. */
+.doc-preview {
+  display: block;
+  font-family: var(--doc);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-cue {
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--fast), transform var(--fast);
+}
+
+.empty {
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-wrap: pretty;
+}
+.empty svg { width: 1.5rem; height: 1.5rem; color: var(--ink-faint); }
+
+/* ---------- sign in ---------- */
+
+.signin {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 12vh, 7rem) 1.5rem 4rem;
+}
+.signin-card {
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-3);
+  padding: 1.75rem;
+  animation: pop var(--slow) both;
+}
+.signin-hint {
+  margin: 1.25rem auto 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  max-width: 26rem;
+  text-wrap: pretty;
+}
+
+/* ---------- editor ---------- */
+
+.doc-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  max-width: var(--sheet-width);
+  margin: 1.75rem auto 0;
+}
+.title-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--fast), background var(--fast);
+}
+.title-input:hover:not(:disabled) { border-color: var(--rule); background: var(--paper); }
+.title-input:focus {
+  outline: none;
+  border-color: var(--signal);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--signal-ring);
+}
+.title-input:disabled { cursor: default; }
+
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  padding: 0 0.25rem;
+}
+.save-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.save-state[data-state="saving"] { color: var(--ink-soft); }
+.save-state[data-state="saving"] .save-dot { animation: breathe 1.1s ease-in-out infinite; }
+.save-state[data-state="saved"] { color: var(--positive); }
+.save-state[data-state="error"] { color: var(--danger); }
+
+.doc-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: var(--sheet-width);
+  margin: 0.75rem auto 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  width: fit-content;
+  box-shadow: var(--lift-1);
+}
+.doc-note svg { width: 0.9rem; height: 0.9rem; flex: none; color: var(--ink-faint); }
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-3);
+  max-width: var(--sheet-width);
+  margin: 1.25rem auto 4rem;
+  animation: rise var(--slow) both;
+}
+/* No `overflow: hidden` here on purpose: it would make the sheet the sticky
+   toolbar's scrollport, which pushes the toolbar down by its own `top` offset
+   and exposes the canvas behind it. The toolbar rounds its own top corners. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  position: sticky;
+  top: var(--topbar-h);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(150%) blur(10px);
+  -webkit-backdrop-filter: saturate(150%) blur(10px);
+  z-index: 10;
+}
+.tool {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: var(--radius-sm);
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
+}
+.tool svg { width: 1rem; height: 1rem; }
+.tool:hover:not(:disabled) { background: var(--paper-inset); color: var(--ink); }
+.tool[aria-pressed="true"] {
+  background: var(--signal-soft);
+  color: var(--signal);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent);
+}
+.tool:disabled { opacity: 0.35; cursor: not-allowed; }
+.tool-divider { width: 1px; height: 1.15rem; background: var(--rule); margin: 0 0.4rem; }
+
+/* The ruled left margin: a nod to a real page, and it marks the text column. */
+.canvas {
+  padding: 3rem 3.25rem 4.5rem 3.5rem;
+  background-image: linear-gradient(to right, var(--rule-soft) 1px, transparent 1px);
+  background-size: 1px 100%;
+  background-position: 2.4rem 0;
+  background-repeat: no-repeat;
+}
+
+.ProseMirror {
+  font-family: var(--doc);
+  font-size: 1.125rem;
+  line-height: 1.72;
+  min-height: 24rem;
+  outline: none;
+  text-wrap: pretty;
+}
+.ProseMirror > * + * { margin-top: 0.8em; }
+.ProseMirror h1 { font-size: 1.85rem; line-height: 1.22; margin-top: 1.4em; }
+.ProseMirror h2 { font-size: 1.4rem; line-height: 1.3; margin-top: 1.35em; }
+.ProseMirror h3 { font-size: 1.15rem; line-height: 1.4; margin-top: 1.25em; }
+.ProseMirror h1, .ProseMirror h2, .ProseMirror h3 { letter-spacing: -0.02em; }
+.ProseMirror ul, .ProseMirror ol { padding-left: 1.3em; }
+.ProseMirror li > * + * { margin-top: 0.3em; }
+.ProseMirror li::marker { color: var(--ink-faint); }
+.ProseMirror blockquote {
+  border-left: 2px solid var(--signal);
+  padding-left: 1.1em;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 1.8em 0;
+}
+.ProseMirror a { color: var(--signal); text-underline-offset: 2px; }
+.ProseMirror code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--paper-inset);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+.ProseMirror pre {
+  font-family: var(--mono);
+  background: var(--solid);
+  color: var(--on-solid);
+  padding: 1em 1.15em;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+.ProseMirror pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--ink-faint);
+}
+
+/* ---------- dialog ---------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 13, 16, 0.42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(9vh, 6rem) 1rem 1rem;
+  z-index: 50;
+  animation: veil 0.16s ease both;
+}
+.dialog {
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  width: min(31rem, 100%);
+  padding: 1.5rem;
+  box-shadow: var(--lift-4);
+  animation: pop 0.24s var(--ease) both;
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-soft);
+}
+.share-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.share-row:first-of-type { border-top: none; }
+/* Reveal the destructive action only when the row is engaged with. */
+.share-row .btn-danger { opacity: 0; transition: opacity var(--fast); }
+.share-row:hover .btn-danger,
+.share-row:focus-within .btn-danger { opacity: 1; }
+
+@media (hover: none) {
+  .share-row .btn-danger { opacity: 1; }
+  .row-cue { display: none; }
+}
+
+@media (max-width: 640px) {
+  :root { --topbar-h: 3.5rem; }
+  .shell { padding: 0 1rem 4rem; }
+  .topbar { padding: 0 1rem; }
+  .canvas { padding: 1.75rem 1.25rem 3rem 1.85rem; background-position: 1rem 0; }
+  .toolbar { gap: 0; }
+  .user-chip { font-size: 0; padding: 0.2rem; gap: 0; }
+  .tool-divider { margin: 0 0.2rem; }
+  .doc-header { margin-top: 1.25rem; }
+  .title-input { font-size: 1.25rem; flex-basis: 100%; order: -1; }
+  .list-head { margin-top: 2rem; }
+  .sheet { border-radius: var(--radius); }
+}
